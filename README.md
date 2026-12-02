@@ -1,2 +1,3 @@
-# Amor y amistad
+# Proyecto Ingenieria de Software II
+
 
