@@ -1,122 +1,313 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Juguemos un jueguito...</title>
+<title>Prototipo Asistencia Vial Nariño</title>
+<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div id="stage">
-  <header>
-    <h1>Mira las figuras que salen del jardín</h1>
-    <p class="sub">Toca la tierra y mira que va brotando 🌱</p>
-  </header>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: prototipo funcional para exposición del curso
+   IDEA el teléfono real del conductor/proveedor, con un panel de demostración al lado
+   PICTURE el teléfono con la app viva, al centro
+   COLOUR fondo gris azulado #E9EDF3, azul #1B3A6B, ámbar #F5A300, verde #1E7B4F, turquesa #0E7C86
+   TYPE Inter 700 + Inter
+   LAYOUT laptop: panel izquierdo + teléfono; teléfono móvil: la app ocupa toda la pantalla */
+:root{color-scheme:light;--azul:#1B3A6B;--ambar:#F5A300;--verde:#1E7B4F;--turq:#0E7C86;--rojo:#C62828;--app:#F4F6FA;--ink:#1B2430;--muted:#4A5565;--line:#D5DBE5;--stage:#E3E8EF;--stageInk:#1B2430}
+:root[data-theme=dark]{--stage:#121A26;--stageInk:#E8EDF5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--stage:#121A26;--stageInk:#E8EDF5}}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--stage);color:var(--stageInk);font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit}
+.stage{min-height:100%;display:grid;place-items:center;padding:24px max(5vw,16px)}
+.side h1{font-size:30px;line-height:1.08;letter-spacing:-.02em;margin:0 0 8px}
+.side p{margin:0 0 18px;opacity:.8}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.roles button{border:1.5px solid color-mix(in srgb,var(--stageInk) 25%,transparent);background:transparent;color:var(--stageInk);border-radius:12px;padding:10px;font-weight:600;cursor:pointer;text-align:left}
+.roles button.on{background:var(--azul);border-color:var(--azul);color:#fff}
+.steps{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:4px}
+.steps li{padding:6px 10px;border-radius:8px;font-size:14px;opacity:.65}
+.steps li.on{opacity:1;background:color-mix(in srgb,var(--ambar) 30%,transparent);font-weight:600}
+.out-btn{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;font-weight:600;cursor:pointer}
+.reset{background:none;border:0;color:var(--azul);text-decoration:underline;cursor:pointer;padding:0;font-size:14px}
+.note{font-size:13px;opacity:.7;margin-top:14px}
+.phone{width:390px;height:800px;border-radius:44px;background:#0F1620;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.phone.web{width:min(980px,100%);height:640px;border-radius:14px;padding:30px 8px 8px;position:relative}
+.phone.web::before{content:"";position:absolute;top:11px;left:16px;width:44px;height:8px;background:radial-gradient(circle,#FF5F57 4px,transparent 4.5px) 0 0/15px 8px repeat-x}
+.screen{width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--app);color:var(--ink);position:relative;display:flex;flex-direction:column}
+.web .screen{border-radius:8px}
+.status{height:26px;background:var(--azul);color:#fff;font-size:13px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;flex:none}
+.web .status{display:none}
+.bar{background:var(--azul);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;flex:none}
+.bar b{font-size:17px;flex:1}
+.bar small{font-size:13px;opacity:.85}
+.back{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;padding:0 4px;line-height:1}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--ambar);display:grid;place-items:center;flex:none}
+.body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.foot{padding:12px 16px 18px;display:grid;gap:10px;flex:none;background:var(--app)}
+h2{font-size:20px;margin:0;line-height:1.2}
+h3{font-size:15px;margin:4px 0 0}
+.muted{color:var(--muted);font-size:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:15px}
+.row span:last-child{text-align:right;white-space:nowrap}
+.row.tot{font-weight:700;border-top:1px solid var(--line);margin-top:4px;padding-top:8px}
+.btn{border:0;border-radius:14px;min-height:52px;font-weight:600;font-size:16px;cursor:pointer;padding:0 14px;width:100%}
+.btn.pri{background:var(--ambar);color:var(--ink)}
+.btn.blue{background:var(--azul);color:#fff}
+.btn.ok{background:var(--verde);color:#fff}
+.btn.danger{background:var(--rojo);color:#fff}
+.btn.out{background:#fff;color:var(--azul);border:2px solid var(--azul)}
+.btn.link{background:none;color:var(--azul);min-height:36px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn:active:not(:disabled){transform:scale(.98)}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chips.two{grid-template-columns:1fr 1fr}
+.chip{border:2px solid var(--line);background:#fff;border-radius:12px;min-height:46px;font-size:14px;font-weight:500;cursor:pointer;color:var(--ink);padding:4px}
+.chip.on{border-color:var(--azul);background:#E6ECF6;color:var(--azul);font-weight:700}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600}
+input.t,textarea.t,select.t{border:2px solid var(--line);border-radius:12px;padding:11px 12px;font-size:16px;background:#fff;color:var(--ink);width:100%}
+input.t:focus,textarea.t:focus{outline:none;border-color:var(--azul)}
+.check{display:flex;gap:10px;align-items:center;font-size:14px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--azul)}
+.pill{display:inline-block;border-radius:20px;padding:3px 10px;font-size:13px;font-weight:600;background:#E6ECF6;color:var(--azul);white-space:nowrap}
+.pill.g{background:#DDF1E6;color:#124D31}.pill.a{background:#FFF1CC;color:#5A3B00}.pill.r{background:#FBE3E3;color:#8E1C1C}
+.warn{background:#FFF1CC;border:1px solid var(--ambar);border-radius:14px;padding:10px 12px;font-size:14px;color:#5A3B00}
+.prog{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.prog i{height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--ambar)}
+.sos{width:200px;height:200px;border-radius:50%;border:0;background:radial-gradient(circle at 40% 35%,#E04545,var(--rojo));color:#fff;font-size:26px;font-weight:800;cursor:pointer;align-self:center;box-shadow:0 0 0 14px rgba(198,40,40,.15),0 0 0 28px rgba(198,40,40,.07);margin:22px 0}
+.sos small{display:block;font-size:14px;font-weight:500}
+.map{border-radius:16px;overflow:hidden;border:1px solid var(--line);height:200px;flex:none;position:relative}
+.map svg{width:100%;height:100%;display:block}
+.tl{display:grid;gap:8px}.tl div{display:flex;gap:10px;align-items:center;font-size:15px}
+.tl i{width:22px;height:22px;border-radius:50%;background:var(--line);flex:none}
+.tl i.done{background:var(--verde)}.tl i.now{background:var(--ambar);box-shadow:0 0 0 4px rgba(245,163,0,.25)}
+.ring{width:130px;height:130px;border-radius:50%;border:10px solid var(--line);border-top-color:var(--ambar);align-self:center;display:grid;place-items:center;font-size:26px;font-weight:700;margin-top:8px;animation:spin 1.4s linear infinite}
+.ring span{animation:spin 1.4s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.timer{width:62px;height:62px;border-radius:50%;border:6px solid var(--ambar);display:grid;place-items:center;font-weight:700;flex:none}
+.stars{display:flex;justify-content:center;gap:4px}
+.stars button{background:none;border:0;font-size:44px;cursor:pointer;color:var(--line);padding:0 2px;line-height:1}
+.stars button.on{color:var(--ambar)}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:#fff;flex:none}
+.tabs button{border:0;background:none;padding:10px 0 14px;font-size:12px;color:var(--muted);cursor:pointer}
+.tabs button.on{color:var(--azul);font-weight:700}
+.toggle{width:52px;height:30px;border-radius:15px;background:var(--line);border:0;position:relative;cursor:pointer;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle.on{background:var(--verde)}.toggle.on::after{left:25px}
+.modal{position:absolute;inset:0;background:rgba(27,36,48,.62);display:grid;place-items:center;padding:20px;z-index:5}
+.modal .box{background:#fff;border-radius:20px;padding:20px;display:grid;gap:12px;width:100%}
+.toast{position:absolute;left:16px;right:16px;top:96px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;z-index:6;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(-12px);opacity:0}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:24px}
+.kpi span{font-size:13px;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+.scroll{overflow-x:auto}
+.mini{border:0;border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer;font-size:13px}
+@media(prefers-reduced-motion:reduce){.ring,.ring span{animation:none}}
+@media(max-width:960px){.phone.web{width:100%}}
+@media(max-width:600px){.stage{padding:0;display:block}.phone{width:100%;height:100svh;border-radius:0;padding:0;box-shadow:none}.phone.web{height:auto;min-height:100svh;padding:0}.phone.web::before{display:none}.screen{border-radius:0}.kpis{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}}
+</style>
 
-  <div id="tray"></div>
-  <div id="count-label">0 / 10 brotaron</div>
-
-  <div id="garden"></div>
-  <div id="hint">Toca cada montoncito de tierra</div>
-
-  <div id="honguito-wrap">
-    <div id="honguito">
-      <div class="cap"><span></span><span></span><span></span><span></span></div>
-      <div class="stem"></div>
-      <div class="face">
-        <div class="eye l"></div>
-        <div class="eye r"></div>
-        <div class="cheek l"></div>
-        <div class="cheek r"></div>
-      </div>
-    </div>
-    <div id="bubble">
-      <h2>Feliz Día del Amor y la Amistad</h2>
-      <p>Que la pases súper, Vicky.</p>
-      <p>Te quiero mucho señorita bióloga 🫶</p>
-      <div class="leaf-heart"></div>
-    </div>
-  </div>
+<div class="stage">
+  <div class="phone" id="phone"><div class="screen" id="scr"></div></div>
 </div>
 
 <script>
-(function(){
-  var garden = document.getElementById('garden');
-  var tray = document.getElementById('tray');
-  var countLabel = document.getElementById('count-label');
-  var hint = document.getElementById('hint');
-  var honguitoWrap = document.getElementById('honguito-wrap');
+{
+const $=s=>document.querySelector(s);
+const fmt=n=>'$'+Math.round(n).toLocaleString('es-CO');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SERV={'Grúa':50000,'Despinche':25000,'Paso de corriente':30000,'Combustible':20000,'Cerrajería':40000,'Mecánica':45000};
+const ROLES={conductor:'Conductor',proveedor:'Proveedor',almacen:'Almacén',admin:'Administrador'};
+const FLOW={
+ conductor:[['login','Acceso'],['home','Inicio'],['p1','Servicio y falla'],['p2','Ubicación'],['p3','Precio y anticipo'],['busca','Buscando proveedor'],['segui','Seguimiento'],['pago','Pago del saldo'],['califica','Calificar']],
+ proveedor:[['login','Acceso'],['phome','Inicio del proveedor'],['evaluar','Evaluar solicitud'],['atencion','Atención en curso'],['repuesto','Solicitar repuesto']],
+ almacen:[['login','Acceso'],['cotizar','Cotizar repuesto'],['pedidos','Pedidos y devoluciones']],
+ admin:[['login','Acceso'],['panel','Panel y monitoreo']]};
+let S,timers=[];
+function fresh(){return{role:'conductor',scr:'login',sms:false,serv:'Grúa',desc:'El motor se apaga en marcha',pago:'Nequi',ref:'',acepto:false,req:null,prov:{disp:true,hist:[['#8467','Despinche','18 nov',25000,'Pagado'],['#8431','Mecánica','12 nov',90000,'Pendiente']]},rep:null,stars:4,tags:['Puntual'],medio:'Nequi',conf:false,hist:[],verif:[['Talleres El Cruce','Auxilio mecánico'],['Grúas Sur','Grúa']],modal:null,toast:null,eta:12,pos:0,eval:45,etapa:0}}
+S=fresh();
+const clear=()=>{timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]};
+const later=(ms,f)=>timers.push(setTimeout(f,ms));
+const every=(ms,f)=>timers.push(setInterval(f,ms));
+function go(scr){clear();S.scr=scr;S.modal=null;enter();render()}
+function toast(m){S.toast=m;render();setTimeout(()=>{if(S.toast===m){S.toast=null;render()}},2600)}
+function price(){const b=SERV[S.serv],km=5.2,rec=S.serv==='Grúa'?Math.round(km*4000/1000)*1000:Math.round(km*1500/1000)*1000;return{b,rec,km,tot:b+rec,ant:(b+rec)/2}}
+const bar=(t,back,extra='')=>`<div class="status"><span>9:41</span><span>${S.sms?'Sin datos  SMS':'4G'}  ▮</span></div><div class="bar">${back?`<button class="back" data-go="${back}" aria-label="Volver">‹</button>`:`<span class="logo"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2 3 21h4l5-11 5 11h4z" fill="#1B3A6B"/></svg></span>`}<b>${t}</b>${extra}${S.scr==='login'?'':'<button class="out-btn" data-act="salir">Salir</button>'}</div>`;
+const mapSvg=(route,p=0)=>{const pts=[[40,170],[110,145],[170,110],[230,92],[300,50]];const i=Math.min(pts.length-1,Math.floor(p*(pts.length-1))),f=p*(pts.length-1)-i,a=pts[i],b=pts[Math.min(i+1,pts.length-1)],x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f;
+ const pin=(px,py,c)=>`<path transform="translate(${px-12},${py-30})" d="M12 1C7 1 3 5 3 10c0 7 9 18 9 18s9-11 9-18c0-5-4-9-9-9z" fill="${c}"/><circle cx="${px}" cy="${py-20}" r="3.5" fill="#fff"/>`;
+ return `<svg viewBox="0 0 340 200" preserveAspectRatio="xMidYMid slice"><rect width="340" height="200" fill="#DCE6F2"/><rect x="10" y="130" width="90" height="60" rx="14" fill="#CFE5D4"/><rect x="240" y="125" width="80" height="55" rx="14" fill="#CFE5D4"/><path d="M0 105L340 70M80 0L130 200M225 0L195 200M0 170L340 150" stroke="#fff" stroke-width="12" fill="none"/>${route?`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#0E7C86" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`+pin(x,y,'#0E7C86'):''}${pin(40,172,'#C62828')}</svg>`};
+const tl=(items,k)=>`<div class="tl">${items.map((t,i)=>`<div><i class="${i<k?'done':i===k?'now':''}"></i>${t}</div>`).join('')}</div>`;
+const modal=(t,body,b1,a1,b2,a2,cls='pri')=>`<div class="modal"><div class="box"><h2>${t}</h2><div class="muted" style="color:var(--ink);font-size:15px">${body}</div><button class="btn ${cls}" data-act="${a1}">${b1}</button><button class="btn out" data-act="${a2}">${b2}</button></div></div>`;
 
-  var total = 10;
-  var grown = 0;
+const V={
+login:()=>`${bar('Asistencia Vial Nariño')}<div class="body"><h2>Ingresar</h2><p class="muted" style="margin:0">Elige tu rol y entra con tu celular.</p>
+ <div class="chips two">${Object.entries(ROLES).map(([k,v])=>`<button class="chip ${S.role===k?'on':''}" data-role="${k}">${v}</button>`).join('')}</div>
+ <label class="f">Celular<input class="t" id="cel" inputmode="numeric" value="315 123 4567"></label>
+ <label class="f">Clave de 4 dígitos<input class="t" id="pin" type="password" inputmode="numeric" maxlength="4" value="1234"></label></div>
+ <div class="foot"><button class="btn blue" data-act="ingresar">Ingresar</button><button class="btn link" data-act="smscode">¿Sin señal? Entrar con código SMS</button><div class="muted" style="text-align:center;font-size:13px">Prototipo con datos de ejemplo: pagos, llamadas y SMS simulados. <button class="reset" data-act="reiniciar">Reiniciar</button></div></div>`,
+home:()=>`${bar('Asistencia Vial Nariño')}<div class="body">
+ <div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Chevrolet D-Max</b><div class="muted">CKR-892, 1,8 t</div></div><span class="pill g">SOAT vigente</span></div>
+ <button class="sos" data-act="sos">SOS<small>Pedir ayuda</small></button>
+ <div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Sin datos móviles</b><div class="muted">${S.sms?'La solicitud se enviará por SMS':'Actívalo para probar el envío por SMS'}</div></div><button class="toggle ${S.sms?'on':''}" data-act="sms" aria-label="Sin datos móviles"></button></div>
+ ${S.hist.length?`<h3>Historial</h3>${S.hist.map(h=>`<div class="card row"><span>${h[0]}, ${h[1]}</span><span>${fmt(h[2])}, ★ ${h[3]}</span></div>`).join('')}`:''}
+ </div><div class="tabs"><button class="on">Inicio</button><button>Vehículos</button><button>Historial</button><button>Perfil</button></div>`,
+p1:()=>`${bar('Pedir ayuda','home','<small>Paso 1/3</small>')}<div class="body"><div class="prog"><i class="on"></i><i></i><i></i></div><h2>¿Qué necesitas?</h2>
+ <div class="chips">${Object.keys(SERV).map(s=>`<button class="chip ${S.serv===s?'on':''}" data-serv="${s}">${s}</button>`).join('')}</div>
+ <label class="f">Vehículo<select class="t"><option>Chevrolet D-Max, CKR-892, 1,8 t</option><option>Renault Logan, MNO-114</option></select></label>
+ <label class="f">Describe la falla<textarea class="t" id="desc" rows="2">${esc(S.desc)}</textarea></label>
+ <label class="f">Medio de pago<div class="chips">${['Nequi','Daviplata','PSE'].map(s=>`<button class="chip ${S.pago===s?'on':''}" data-pago="${s}">${s}</button>`).join('')}</div></label></div>
+ <div class="foot"><button class="btn pri" data-act="p1ok">Continuar con ubicación</button></div>`,
+p2:()=>`${bar('Pedir ayuda','p1','<small>Paso 2/3</small>')}<div class="body"><div class="prog"><i class="on"></i><i class="on"></i><i></i></div><h2>Tu ubicación</h2>
+ <div class="map">${mapSvg(false)}</div>
+ <div class="card"><div class="row"><b>GPS, Km 12 vía Pasto–Ipiales</b><span class="pill g">±8 m</span></div><div class="muted">1,2133, −77,2811</div></div>
+ <label class="f">Referencia (opcional)<input class="t" id="ref" placeholder="Ej.: frente al peaje Daza" value="${esc(S.ref)}"></label>
+ <div class="warn">Corredor concesionado: si la vía es concesionada, la concesión presta asistencia sin costo. Línea #767.</div></div>
+ <div class="foot"><button class="btn pri" data-act="p2ok">${S.sms?'Enviar por SMS y continuar':'Confirmar ubicación y continuar'}</button></div>
+ ${S.modal==='sms'?modal('Enviar tu ubicación por SMS','No hay datos móviles. Enviaremos un SMS con tus coordenadas, tipo de vehículo y daño. <b>Puede tener costo según tu operador.</b>','Autorizar y enviar','smsok','Ahora no','close'):''}`,
+p3:()=>{const p=price();return`${bar('Pedir ayuda','p2','<small>Paso 3/3</small>')}<div class="body"><div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i></div><h2>Revisa y confirma</h2>
+ <div class="card"><b>${S.serv}, Chevrolet D-Max, 1,8 t</b><div class="muted">${esc(S.desc)}</div></div>
+ <div class="card"><div class="row"><span>Tarifa base</span><span>${fmt(p.b)}</span></div><div class="row"><span>Recargo por distancia (${p.km.toString().replace('.',',')} km)</span><span>${fmt(p.rec)}</span></div><div class="row tot"><span>Total estimado</span><span>${fmt(p.tot)}</span></div><div class="row"><span>Anticipo 50 % (${S.pago})</span><span>${fmt(p.ant)}</span></div></div>
+ <div class="muted">El proveedor no sale hasta que el anticipo esté confirmado. El precio final puede variar si cambia el trabajo.</div>
+ <label class="check"><input type="checkbox" id="acepto" ${S.acepto?'checked':''}>He revisado el precio y las condiciones.</label></div>
+ <div class="foot"><button class="btn pri" data-act="p3ok" ${S.acepto?'':'disabled'}>Confirmar y pagar ${fmt(p.ant)}</button><button class="btn link" data-go="home">Cancelar</button></div>`},
+busca:()=>`${bar('Buscando proveedor')}<div class="body" style="text-align:center"><div class="ring"><span id="cd">0:${String(S.cd).padStart(2,'0')}</span></div><h2>Buscando al proveedor más cercano</h2><div class="muted">Verificado, disponible y apto para tu vehículo.</div>
+ <div class="card" style="text-align:left"><div class="row"><span>Solicitud ${S.req.id}</span><span class="pill">${S.sms?'Enviada por SMS':'Confirmada'}</span></div><div class="muted">${S.serv}, Km 12 vía Pasto–Ipiales</div></div>
+ <div class="muted">Si nadie responde a tiempo, buscamos otro proveedor. Puedes salir y entrar como Proveedor para aceptarla tú, o esperar.</div></div>
+ <div class="foot"><button class="btn link" data-act="cancelar">Cancelar solicitud</button></div>
+ ${S.modal==='cancel'?modal('¿Cancelar la solicitud?','El proveedor ya fue notificado. Si cancelas ahora, <b>podría aplicarse un cargo</b> según las condiciones del servicio.','Sí, cancelar','cancelok','No, mantener la solicitud','close','danger'):''}`,
+segui:()=>{const k=S.req.estado;return`${bar(k>=3?'Atención en curso':'Tu ayuda va en camino')}<div class="body"><div class="map">${mapSvg(true,S.pos)}</div>
+ <div style="display:flex;justify-content:space-between"><span class="pill g">${S.eta>0?'Llega en '+S.eta+' min':'Llegó'}</span><span class="pill">${(5.2*(1-S.pos)).toFixed(1).replace('.',',')} km</span></div>
+ <div class="card" style="display:flex;gap:12px;align-items:center"><div class="avatar">MR</div><div style="flex:1"><b>Marcos R.</b> <span class="pill g">Verificado</span><div class="muted">NAB-45C, Grúa de plataforma</div></div><b>★ 4,8</b></div>
+ ${tl(['Asignado, anticipo retenido','En camino','En sitio','En servicio','Finalizado'],k>=5?5:k-1)}</div>
+ <div class="foot" style="grid-template-columns:1fr 1fr"><button class="btn blue" data-act="llamar">Llamar</button><button class="btn out" data-act="compartir">Compartir viaje</button></div>`},
+pago:()=>{const t=S.req.total,ant=S.req.ant;return`${bar('Servicio finalizado')}<div class="body"><div class="card"><div class="row"><span>Servicio</span><span>${S.req.serv}</span></div><div class="row"><span>Proveedor</span><span>Marcos R. ★ 4,8</span></div><div class="row"><span>Total</span><span>${fmt(t)}</span></div><div class="row"><span>Anticipo pagado</span><span>− ${fmt(ant)}</span></div>${S.req.repuesto?`<div class="row"><span>Repuesto (pagado al almacén)</span><span>${fmt(S.req.repuesto)}</span></div>`:''}<div class="row tot"><span>Saldo por pagar</span><span>${fmt(t-ant)}</span></div></div>
+ <h3>Medio de pago</h3><div class="chips two">${['Nequi','Daviplata','PSE','Efectivo'].map(m=>`<button class="chip ${S.medio===m?'on':''}" data-medio="${m}">${m}</button>`).join('')}</div>
+ <label class="check"><input type="checkbox" id="conf" ${S.conf?'checked':''}>Confirmo que el servicio fue prestado.</label></div>
+ <div class="foot"><button class="btn ok" data-act="pagar" ${S.conf?'':'disabled'}>Pagar saldo ${fmt(t-ant)}</button><button class="btn link" data-act="reportar">Reportar un problema</button></div>`},
+califica:()=>`${bar('Califica el servicio')}<div class="body"><h2>¿Cómo fue el servicio?</h2><div class="stars">${[1,2,3,4,5].map(i=>`<button class="${i<=S.stars?'on':''}" data-star="${i}" aria-label="${i} estrellas">★</button>`).join('')}</div>
+ <div class="chips">${['Puntual','Amable','Precio justo'].map(t=>`<button class="chip ${S.tags.includes(t)?'on':''}" data-tag="${t}">${t}</button>`).join('')}</div>
+ <textarea class="t" rows="3" placeholder="Cuéntanos más (opcional)"></textarea><div class="muted">Tu comprobante quedó guardado en el historial.</div></div>
+ <div class="foot"><button class="btn pri" data-act="calificar">Enviar calificación</button></div>`,
+phome:()=>`${bar('Inicio del proveedor')}<div class="body">
+ <div class="card" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><b>Estoy disponible</b><div class="muted">Tu posición se comparte solo en servicio</div></div><button class="toggle ${S.prov.disp?'on':''}" data-act="disp" aria-label="Disponible"></button></div>
+ <div class="chips two"><div class="card" style="text-align:center"><b style="font-size:22px">★ 4,8</b><div class="muted">calificación</div></div><div class="card" style="text-align:center"><b style="font-size:22px">${126+S.prov.hist.length-2}</b><div class="muted">servicios</div></div></div>
+ ${S.req&&S.req.estado===0&&S.prov.disp?`<div class="warn" style="display:flex;align-items:center;gap:10px"><span style="flex:1"><b>Nueva solicitud ${S.req.id}</b><br>${S.req.serv}, 5,2 km</span><button class="mini" style="background:var(--azul);color:#fff" data-go="evaluar">Ver</button></div>`:`<div class="muted">${S.prov.disp?'Esperando solicitudes cercanas. Entra como Conductor y pide ayuda para recibir una.':'No recibirás solicitudes mientras estés no disponible.'}</div>`}
+ <h3>Mis servicios</h3>${S.prov.hist.map(h=>`<div class="card"><div class="row"><b>${h[0]}, ${h[1]}, ${h[2]}</b><span class="pill ${h[4]==='Pagado'?'g':'a'}">${h[4]}</span></div><div class="muted">${fmt(h[3])}</div></div>`).join('')}</div>`,
+evaluar:()=>{const r=S.req;return`${bar('Nueva solicitud','phome')}<div class="body"><div style="display:flex;align-items:center;gap:12px"><h2 style="flex:1">${r.serv}, 5,2 km</h2><div class="timer" id="ev">0:${String(S.eval).padStart(2,'0')}</div></div>
+ <div class="card"><div class="row"><span>Vehículo</span><span>Chevrolet D-Max, 1,8 t</span></div><div class="row"><span>Daño</span><span>${esc(r.desc)}</span></div><div class="row"><span>Ubicación</span><span>Km 12 vía Pasto–Ipiales</span></div><div class="row"><span>Pago</span><span>Anticipo 50 % (${r.pago})</span></div><div class="row tot"><span>Precio estimado</span><span>${fmt(r.total)}</span></div></div>
+ <div class="map" style="height:150px">${mapSvg(true,0)}</div>
+ <div class="muted">Aceptar no habilita la salida hasta que el anticipo esté confirmado. Sin respuesta, se reasigna.</div></div>
+ <div class="foot"><button class="btn ok" data-act="aceptar">Aceptar solicitud</button><button class="btn out" data-act="rechazar">Rechazar</button></div>`},
+atencion:()=>{const r=S.req,k=r.estado;const next=['','Salir hacia el conductor','Marcar llegada','Iniciar servicio','Finalizar servicio'][k]||'';return`${bar('Atención '+r.id,'phome')}<div class="body"><div class="row"><b>${r.serv} → Taller en Pasto</b><span class="pill ${r.antOk?'g':'a'}">${r.antOk?'Anticipo confirmado':'Esperando anticipo'}</span></div>
+ ${tl(['Aceptado','En camino','En sitio','En servicio','Finalizado'],k>=5?5:k-1)}
+ <div class="muted">Contacto del conductor: 315 123 4567</div>
+ <label class="f">Detalle del trabajo realizado<input class="t" id="det" value="${esc(r.det||'')}" placeholder="Ej.: remolque hasta taller"></label>
+ <label class="f">Costo final<input class="t" id="costo" inputmode="numeric" value="${r.total}"></label>
+ ${r.repuesto?`<div class="card row"><span>Repuesto ${r.repPieza}</span><span class="pill ${r.repEstado==='Entregado'?'g':'a'}">${r.repEstado}</span></div>`:`<button class="btn out" data-go="repuesto" ${k<2?'disabled':''}>Solicitar repuesto</button>`}</div>
+ <div class="foot">${k<5?`<button class="btn blue" data-act="avanzar" ${!r.antOk?'disabled':''}>${next}</button>`:`<button class="btn ok" data-act="cerrar">Cerrar y registrar el servicio</button>`}</div>`},
+repuesto:()=>{const q=S.rep;return`${bar('Solicitar repuesto','atencion')}<div class="body"><h2>Repuesto para ${S.req.id}</h2>
+ <label class="f">Pieza requerida<input class="t" id="pieza" value="${esc(q?q.pieza:'Correa de repartición')}"></label>
+ <label class="f">Lugar de entrega<input class="t" value="Km 12 vía Pasto–Ipiales"></label>
+ ${!q?'':q.estado==='Pendiente'?`<div class="card"><b>Solicitud enviada a 3 almacenes</b><div class="muted">Esperando cotización privada. Puedes salir y entrar como Almacén para responderla, o esperar.</div></div>`:`<div class="card"><div class="row"><span>Almacén</span><span>Multi-Repuestos</span></div><div class="row"><span>Repuesto + envío</span><span>${fmt(q.precio+q.envio)}</span></div><div class="row"><span>Vigencia</span><span>30 min</span></div></div>`}</div>
+ <div class="foot">${!q?`<button class="btn blue" data-act="cotizar">Solicitar cotización privada</button>`:q.estado==='Cotizado'?`<button class="btn pri" data-act="pagarRep">Aceptar y pagar ${fmt(q.precio+q.envio)}</button>`:`<button class="btn out" data-go="atencion">Volver a la atención</button>`}</div>`},
+cotizar:()=>{const q=S.rep;return`${bar('Cotizar repuesto')}<div class="body">${q&&q.estado==='Pendiente'?`<h2>${esc(q.pieza)}</h2><div class="muted">Para ${S.req.id}, Chevrolet D-Max. Entrega en Km 12 vía Pasto–Ipiales.</div>
+ <div class="warn">Respuesta privada: el proveedor solo ve tu precio, sin catálogo público.</div>
+ <label class="f">Precio del repuesto<input class="t" id="qp" inputmode="numeric" value="45000"></label><label class="f">Envío<input class="t" id="qe" inputmode="numeric" value="12000"></label>
+ <label class="f">Vigencia<select class="t"><option>30 min</option><option>1 hora</option></select></label>`:`<h2>Sin solicitudes nuevas</h2><div class="muted">${q?'Ya respondiste la última solicitud. Revisa su estado en Pedidos.':'Cuando un proveedor pida un repuesto aparecerá aquí. Pruébalo entrando como Proveedor, en Atención en curso.'}</div>`}</div>
+ <div class="foot">${q&&q.estado==='Pendiente'?`<button class="btn blue" data-act="enviarQ">Enviar cotización privada</button><button class="btn out" data-act="noPieza">No tengo la pieza</button>`:''}<button class="btn link" data-go="pedidos">Ver pedidos y devoluciones</button></div>`},
+pedidos:()=>{const q=S.rep,paso=['Empaquetado','Despachado','Entregado'];return`${bar('Pedidos y devoluciones','cotizar')}<div class="body">${q&&q.estado!=='Pendiente'&&q.estado!=='Cotizado'?`<div class="card"><div class="row"><b>${esc(q.pieza)}</b><span class="pill g">Pago confirmado</span></div><div class="muted">Pedido de ${S.req.id}, ${fmt(q.precio+q.envio)}</div></div>
+ <h3>Estado del despacho</h3><div class="chips">${paso.map((p,i)=>`<button class="chip ${q.paso===i?'on':''}" data-paso="${i}">${p}</button>`).join('')}</div>`:`<div class="muted">${q&&q.estado==='Cotizado'?'Cotización enviada. Espera que el proveedor la acepte y pague.':'No hay pedidos pagados todavía.'}</div>`}
+ <h3>Devoluciones</h3><div class="card row"><span>#7710, Bujías NGK</span><span class="pill a">En revisión</span></div></div>
+ <div class="foot">${q&&q.paso!=null?`<button class="btn blue" data-act="guardarPaso">Guardar estado del despacho</button>`:''}</div>`},
+panel:()=>{const r=S.req,act=r&&r.estado<6?1:0;return`<div class="bar"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M12 2 3 21h4l5-11 5 11h4z" fill="#1B3A6B"/></svg></span><b>Panel y monitoreo</b><small>Administrador</small><button class="out-btn" data-act="salir">Salir</button></div><div class="body">
+ <div class="kpis"><div class="kpi"><b>${24+(r?1:0)}</b><span>Solicitudes hoy</span></div><div class="kpi"><b>28 s</b><span>Asignación media</span></div><div class="kpi"><b>${r&&r.estado===0?1:0}</b><span>Sin asignar</span></div><div class="kpi"><b>4,7 ★</b><span>Calificación</span></div></div>
+ <div class="grid2"><div class="card"><h3 style="margin:0 0 6px">Solicitudes en curso</h3><div class="scroll"><table><thead><tr><th>Id</th><th>Servicio</th><th>Estado</th><th>Proveedor</th></tr></thead><tbody>
+ ${r&&r.estado<6?`<tr><td>${r.id}</td><td>${r.serv}</td><td><span class="pill ${r.estado===0?'r':'a'}">${['Sin asignar','Aceptada','En camino','En sitio','En servicio','Finalizada'][r.estado]}</span></td><td>${r.estado?'Marcos R.':'Buscando'}</td></tr>`:''}
+ <tr><td>#8490</td><td>Despinche</td><td><span class="pill a">En servicio</span></td><td>Juan G.</td></tr><tr><td>#8488</td><td>Combustible</td><td><span class="pill a">En camino</span></td><td>Ana P.</td></tr></tbody></table></div></div>
+ <div class="card"><h3 style="margin:0 0 6px">Verificación de proveedores</h3>${S.verif.length?S.verif.map((v,i)=>`<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 0"><span style="flex:1 1 160px">${v[0]}<br><span class="muted">${v[1]}, documentos completos</span></span><span style="white-space:nowrap"><button class="mini" style="background:var(--verde);color:#fff" data-ver="${i}">Aprobar</button> <button class="mini" style="background:#FBE3E3;color:#8E1C1C" data-rej="${i}">Rechazar</button></span></div>`).join(''):'<div class="muted">No hay negocios pendientes.</div>'}</div></div>
+ <div class="card"><h3 style="margin:0 0 6px">Alertas</h3><div class="muted">${act?'Solicitud '+r.id+' activa en Km 12 vía Pasto–Ipiales.':'Sin alertas abiertas.'} Zona sin cobertura de datos: tramo Chachagüí km 8 (solicitudes por SMS).</div></div></div>`}
+};
 
-  // Iconos
-  var icons = [
-    // ADN
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#d9a441" stroke-width="2" stroke-linecap="round"><path d="M6 2c0 6 12 6 12 12s-12 6-12 12"/><path d="M18 2c0 6-12 6-12 12s12 6 12 12"/><path d="M7 6h10M6 12h12M7 18h10"/></svg>',
-    // Pata
-    '<svg viewBox="0 0 24 24" fill="#c1432a"><ellipse cx="12" cy="16" rx="6" ry="5"/><circle cx="5" cy="9" r="2.4"/><circle cx="10" cy="5.5" r="2.4"/><circle cx="15" cy="5.5" r="2.4"/><circle cx="19" cy="9" r="2.4"/></svg>',
-    // Hoja
-    '<svg viewBox="0 0 24 24" fill="#7fa368"><path d="M20 4C10 4 4 10 4 20c10 0 16-6 16-16z"/><path d="M20 4L6 18" stroke="#4c6b3f" stroke-width="1.4" fill="none"/></svg>',
-    // Flor
-    '<svg viewBox="0 0 24 24" fill="#b98fd6"><circle cx="12" cy="6" r="3.4"/><circle cx="12" cy="18" r="3.4"/><circle cx="6" cy="12" r="3.4"/><circle cx="18" cy="12" r="3.4"/><circle cx="12" cy="12" r="3" fill="#d9a441"/></svg>',
-    // pluma
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#f1e4c9" stroke-width="1.6"><path d="M19 3C10 5 5 12 5 21" stroke-linecap="round"/><path d="M17 5l-3 3M15 8l-3 3M13 11l-3 3M11 14l-3 3" /></svg>',
-    // brote=
-    '<svg viewBox="0 0 24 24" fill="none" stroke="#7fa368" stroke-width="2" stroke-linecap="round"><path d="M12 21V11"/><path d="M12 11c0-4 -4-5-8-4 1 4 4 6 8 4z"/><path d="M12 11c0-5 4-6 8-5 -1 5-4 7-8 5z"/></svg>',
-    // mariposa
-    '<svg viewBox="0 0 24 24" fill="#9a6fc9"><path d="M12 4c-1 3-5 3-6 0-2 3 0 8 6 8z"/><path d="M12 4c1 3 5 3 6 0 2 3 0 8-6 8z"/><rect x="11.2" y="3" width="1.6" height="14" rx="0.8" fill="#3b2a1c"/></svg>',
-    // huevo
-    '<svg viewBox="0 0 24 24" fill="#f1e4c9"><ellipse cx="12" cy="13" rx="7" ry="9"/></svg>',
-    // Gota de agua
-    '<svg viewBox="0 0 24 24" fill="#8fb3d9"><path d="M12 2c4 6 7 10 7 14a7 7 0 0 1-14 0c0-4 3-8 7-14z"/></svg>',
-    // honguito
-    '<svg viewBox="0 0 24 24" fill="none"><path d="M4 11c0-5 4-8 8-8s8 3 8 8H4z" fill="#c1432a"/><rect x="9" y="11" width="6" height="8" rx="2" fill="#f1e4c9"/><circle cx="8" cy="7" r="1.2" fill="#f1e4c9"/><circle cx="15" cy="6" r="1.2" fill="#f1e4c9"/></svg>'
-  ];
+function newReq(){const p=price();S.req={id:'#'+(8492+S.hist.length),serv:S.serv,desc:S.desc,pago:S.pago,total:p.tot,ant:p.ant,estado:0,antOk:false}}
+function enter(){
+ const s=S.scr;
+ if(s==='busca'){S.cd=30;every(1000,()=>{S.cd--;const e=$('#cd');if(e)e.textContent='0:'+String(Math.max(0,S.cd)).padStart(2,'0');if(S.cd<=18&&S.req.estado===0){accept();}});}
+ if(s==='segui'){let tick=0;every(700,()=>{const r=S.req;if(!r)return;if(r.estado===2&&S.pos<1){S.pos=Math.min(1,S.pos+.08);S.eta=Math.max(0,Math.round(12*(1-S.pos)));if(S.pos>=1){r.estado=3}render()}else if(r.estado>=3&&r.estado<5){if(++tick%5===0){r.estado++;render()}}else if(r.estado===5){go('pago')}});}
+ if(s==='repuesto'){later(7000,()=>{const q=S.rep;if(q&&q.estado==='Pendiente'){q.precio=45000;q.envio=12000;q.estado='Cotizado';render();toast('Multi-Repuestos respondió tu cotización')}})}
+ if(s==='evaluar'){S.eval=45;every(1000,()=>{S.eval--;const e=$('#ev');if(e)e.textContent='0:'+String(Math.max(0,S.eval)).padStart(2,'0');if(S.eval<=0){toast('Tiempo agotado: la solicitud se reasignó');accept(true)}})}
+}
+function accept(auto){const r=S.req;r.estado=1;r.antOk=true;S.prov.disp=true;
+ if(S.role==='conductor'){S.pos=0;S.eta=12;go('segui');later(2500,()=>{if(r.estado===1){r.estado=2;render()}})}
+ else if(auto){go('phome')}}
+function setRole(k){S.role=k;S.modal=null;const first={conductor:'home',proveedor:'phome',almacen:'cotizar',admin:'panel'}[k];
+ if(S.scr==='login'){render();return}
+ let tgt=first;
+ if(k==='conductor'&&S.req&&S.req.estado<6)tgt=S.req.estado===0?'busca':S.req.estado>=5?'pago':'segui';
+ if(k==='proveedor'&&S.req&&S.req.estado>=1&&S.req.estado<6)tgt='atencion';
+ if(k==='proveedor'&&S.req&&S.req.estado===0)tgt='evaluar';
+ go(tgt)}
 
-  //Iconos funcion
-  icons.sort(function(){ return Math.random() - 0.5; });
+const A={
+ ingresar(){if(($('#pin').value||'').length<4){toast('La clave debe tener 4 dígitos');return}const r=S.role;S.scr='x';setRole(r)},
+ smscode(){toast('Código enviado por SMS al 315 123 4567: 4821 (simulado)');},
+ sos(){S.acepto=false;go('p1')},
+ sms(){S.sms=!S.sms;render()},
+ p1ok(){S.desc=$('#desc').value.trim()||'Sin descripción';go('p2')},
+ p2ok(){S.ref=$('#ref').value;if(S.sms){S.modal='sms';render()}else go('p3')},
+ smsok(){toast('SMS enviado con tus coordenadas');go('p3')},
+ close(){S.modal=null;render()},
+ p3ok(){newReq();toast('Anticipo de '+fmt(S.req.ant)+' retenido');go('busca')},
+ cancelar(){S.modal='cancel';render()},
+ cancelok(){S.req=null;go('home');toast('Solicitud cancelada')},
+ llamar(){toast('Llamando a Marcos R. al 318 555 0142 (simulado)')},
+ compartir(){toast('Enlace de seguimiento enviado a tu contacto de confianza')},
+ pagar(){S.req.estado=6;S.req.medio=S.medio;S.prov.hist.unshift([S.req.id,S.req.serv,'30 nov',S.req.total,'Pagado']);go('califica')},
+ reportar(){toast('Reporte abierto: un administrador te contactará')},
+ calificar(){S.hist.unshift([S.req.id,S.req.serv,S.req.total,S.stars]);S.req=null;S.rep=null;S.conf=false;go('home');toast('Gracias. Calificación enviada')},
+ disp(){S.prov.disp=!S.prov.disp;render()},
+ aceptar(){S.req.estado=1;S.req.antOk=true;go('atencion');toast('Aceptada. Anticipo confirmado: ya puedes salir')},
+ rechazar(){go('phome');toast('Solicitud rechazada: se reasigna a otro proveedor');later(1200,()=>accept(true))},
+ avanzar(){const r=S.req;r.det=$('#det').value;r.total=+($('#costo').value.replace(/\D/g,''))||r.total;r.estado++;if(r.estado===3){S.pos=1;S.eta=0}render()},
+ cerrar(){const r=S.req;r.det=$('#det').value;r.total=+($('#costo').value.replace(/\D/g,''))||r.total;go('phome');toast('Servicio registrado. El conductor ya puede pagar el saldo')},
+ cotizar(){S.rep={pieza:$('#pieza').value||'Repuesto',estado:'Pendiente'};go('repuesto');toast('Solicitud enviada a 3 almacenes cercanos')},
+ pagarRep(){const q=S.rep;q.estado='Pagado';q.paso=0;S.req.repuesto=q.precio+q.envio;S.req.repPieza=q.pieza;S.req.repEstado='Empaquetado';go('atencion');toast('Pago al almacén confirmado')},
+ enviarQ(){const q=S.rep;q.precio=+$('#qp').value.replace(/\D/g,'')||0;q.envio=+$('#qe').value.replace(/\D/g,'')||0;q.estado='Cotizado';go('pedidos');toast('Cotización enviada al proveedor')},
+ noPieza(){toast('Respuesta enviada: sin existencias');S.rep.estado='Cotizado';S.rep.precio=48000;S.rep.envio=9000;go('pedidos')},
+ salir(){S.toast=null;go('login')},
+ reiniciar(){clear();S=fresh();render();toast('Demostración reiniciada')},
+ guardarPaso(){const q=S.rep;S.req.repEstado=['Empaquetado','Despachado','Entregado'][q.paso];toast('Estado guardado: '+S.req.repEstado)}
+};
 
-  var traySlots = [];
-  for(var t=0;t<total;t++){
-    var slot = document.createElement('div');
-    slot.className = 'tray-slot';
-    tray.appendChild(slot);
-    traySlots.push(slot);
-  }
+function render(){
+ const sc=$('#scr');const v=V[S.scr];sc.innerHTML=(v?v():'')+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');
+ $('#phone').className='phone'+(S.scr==='panel'?' web':'');
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.disabled)return;
+ if(d.side){if(S.scr==='login'){S.role=d.side;render()}else setRole(d.side);return}
+ if(d.go){go(d.go);return}
+ if(d.act&&A[d.act]){A[d.act]();return}
+ if(d.role){S.role=d.role;render()}
+ if(d.serv){S.serv=d.serv;render()}
+ if(d.pago){S.pago=d.pago;render()}
+ if(d.medio){S.medio=d.medio;render()}
+ if(d.star){S.stars=+d.star;render()}
+ if(d.tag){S.tags=S.tags.includes(d.tag)?S.tags.filter(t=>t!==d.tag):[...S.tags,d.tag];render()}
+ if(d.paso){S.rep.paso=+d.paso;render()}
+ if(d.ver){const v=S.verif.splice(+d.ver,1)[0];render();toast(v[0]+' aprobado y visible para conductores')}
+ if(d.rej){const v=S.verif.splice(+d.rej,1)[0];render();toast(v[0]+' rechazado: se notificó el motivo')}
+});
+document.addEventListener('change',e=>{if(e.target.id==='acepto'){S.acepto=e.target.checked;render()}if(e.target.id==='conf'){S.conf=e.target.checked;render()}});
+document.addEventListener('input',e=>{if(e.target.id==='desc')S.desc=e.target.value});
 
-  for(var i=0;i<total;i++){
-    (function(index){
-      var mound = document.createElement('div');
-      mound.className = 'mound';
-      var sprout = document.createElement('div');
-      sprout.className = 'sprout';
-      sprout.innerHTML = icons[index];
-      mound.appendChild(sprout);
-
-      mound.addEventListener('click', function(){
-        if(mound.classList.contains('grown')) return;
-        mound.classList.add('grown');
-        grown++;
-        traySlots[grown-1].classList.add('filled');
-        traySlots[grown-1].innerHTML = icons[index];
-        countLabel.textContent = grown + ' / ' + total + ' brotaron';
-        if(grown === 1){ hint.style.opacity = '0'; }
-        if(grown >= total){
-          setTimeout(function(){
-            honguitoWrap.classList.add('show');
-            honguitoWrap.scrollIntoView({behavior:'smooth', block:'center'});
-          }, 500);
-        }
-      });
-
-      garden.appendChild(mound);
-    })(i);
-  }
-})();
+// provider reacts when a request is created while viewing provider home
+setInterval(()=>{if(S.role==='proveedor'&&S.scr==='phome')render()},1500);
+// rep quote arrives while provider waits
+render();
+}
 </script>
-</body>
-</html>
